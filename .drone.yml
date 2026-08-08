@@ -5,7 +5,7 @@ name: default
 steps:
 
   # ==========================================
-  # Build Docker Image
+  # 1. Build Docker Image
   # ==========================================
 
   - name: build
@@ -21,7 +21,7 @@ steps:
 
 
   # ==========================================
-  # Run Container
+  # 2. Run Container
   # ==========================================
 
   - name: run
@@ -31,6 +31,32 @@ steps:
       - docker run -d --name ex01-test -p 8001:80 ex01:latest
       - sleep 3
       - docker ps
+
+    volumes:
+      - name: docker
+        path: /var/run/docker.sock
+
+
+  # ==========================================
+  # 3. Test Application
+  # ==========================================
+
+  - name: test
+    image: curlimages/curl:8.10.1
+    commands:
+      - echo "Testing application..."
+      - curl -f http://172.17.0.1:8001
+      - echo "Application test passed"
+
+
+  # ==========================================
+  # 4. Cleanup
+  # ==========================================
+
+  - name: cleanup
+    image: docker:27-cli
+    commands:
+      - docker rm -f ex01-test || true
 
     volumes:
       - name: docker
