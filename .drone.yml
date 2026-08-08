@@ -4,12 +4,33 @@ name: default
 
 steps:
 
+  # ==========================================
+  # Build Docker Image
+  # ==========================================
+
   - name: build
     image: docker:27-cli
     commands:
       - echo "Building Docker image..."
       - docker build -t ex01:latest .
       - echo "Build completed successfully"
+
+    volumes:
+      - name: docker
+        path: /var/run/docker.sock
+
+
+  # ==========================================
+  # Run Container
+  # ==========================================
+
+  - name: run
+    image: docker:27-cli
+    commands:
+      - echo "Starting container..."
+      - docker run -d --name ex01-test -p 8001:80 ex01:latest
+      - sleep 3
+      - docker ps
 
     volumes:
       - name: docker
