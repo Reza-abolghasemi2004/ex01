@@ -5,7 +5,7 @@ name: default
 steps:
 
   # ==========================================
-  # 1. Build Docker Image
+  # 1. Build
   # ==========================================
 
   - name: build
@@ -21,15 +21,24 @@ steps:
 
 
   # ==========================================
-  # 2. Run Container
+  # 2. Run
   # ==========================================
 
   - name: run
     image: docker:27-cli
     commands:
+
+      # Remove previous container if it exists
+      - docker rm -f ex01-test || true
+
+      # Start new container
       - echo "Starting container..."
       - docker run -d --name ex01-test -p 8001:80 ex01:latest
+
+      # Give nginx a moment to start
       - sleep 3
+
+      # Check container
       - docker ps
 
     volumes:
@@ -38,7 +47,7 @@ steps:
 
 
   # ==========================================
-  # 3. Test Application
+  # 3. Test
   # ==========================================
 
   - name: test
@@ -56,7 +65,9 @@ steps:
   - name: cleanup
     image: docker:27-cli
     commands:
+      - echo "Cleaning up..."
       - docker rm -f ex01-test || true
+      - echo "Cleanup completed"
 
     volumes:
       - name: docker
