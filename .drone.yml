@@ -4,15 +4,17 @@ name: default
 
 steps:
 
-  - name: docker-test
+  - name: build
     image: docker:27-cli
     commands:
-      - docker version
-      - docker info
+      - echo "Building Docker image..."
+      - docker build -t ex01:latest .
+      - echo "Build completed successfully"
 
     volumes:
       - name: docker
         path: /var/run/docker.sock
+
 
 volumes:
 
